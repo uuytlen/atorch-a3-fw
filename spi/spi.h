@@ -1,15 +1,24 @@
 #ifndef A3_SPI_H
 #define A3_SPI_H
 #include "ch32fun.h"
-#include "ch5xxhw.h"
 #include <assert.h>
-#include <stdio.h>
+#include <stdbool.h>
 
 extern u32 g_spi_buf_counter;
 
-void init_spi(u32 flags);
+/* typedef struct {
+    u8 div; // system clock divider for SPI
+    int is_dmi:1;
+    int master:1; // be an SPI master or slave?
+    int two_wire:1;
+    int output:1;
+    int clk_mod:1;
+    int big_endian:1;
+} spi_cfg; */
 
-void setup_spi_dmi(void* restrict dma_buf, u32 buf_len);
+void spi_init_def();
+
+void spi_dma_send(void* restrict dma_buf, u32 buf_len, bool loop);
 void sw_spi_recieve_2w(char* restrict buf, int len);
 void spi_send_blocking(const u8* restrict data, u16 len);
 

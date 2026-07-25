@@ -50,35 +50,6 @@ u16 setColor(u16 color){
     return tmp;
 }
 
-void drawAALine(axis_t axis, u8 x, u8 y, u8 len) {
-    u8 tmp[] = {axis, 0x00, x, 0x00, x + len};
-    TransmitCmd(sizeof(tmp), tmp);
-    *tmp = 0x2a; // CASET
-    SPI_TransmitCmd(1, tmp);
-    *tmp = 0x00;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x10;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x00;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x50;
-    SPI_TransmitData(1, tmp);
-
-    *tmp = 0x2b; // PASET
-    SPI_TransmitCmd(1, tmp);
-    *tmp = 0x00;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x10;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x00;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x50;
-    SPI_TransmitData(1, tmp);
-
-    *tmp = 0x2C; // RAMWR
-    SPI_TransmitCmd(1, tmp);
-}
-
 void setWindow(u8 x0, u8 y0, u8 x1, u8 y1) {
     u8 tmp[5] = {CASET, 0x00, x0, 0x00, x1};
     TransmitCmd(sizeof(tmp), tmp);

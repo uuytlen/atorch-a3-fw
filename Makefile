@@ -6,10 +6,7 @@ TARGET_MCU_PACKAGE:=CH573
 
 ADDITIONAL_C_FILES+=./utils/debug.c \
 					./clk/clk_ch573.c \
-					./ST7735S/fonts.c \
-					./ST7735S/gfx.c \
-					./ST7735S/st7735s_compat.c \
-					./ST7735S/st7735s.c \
+					./spi/spi.c \
 					./lcd/st7735s.c
 
 include ../../../ch32fun/ch32fun.mk

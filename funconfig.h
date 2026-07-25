@@ -13,17 +13,17 @@
 /* Custom project HW-config */
 #define A3_USED_CLKS (\
      RB_SLP_CLK_UART0 | \
-    !RB_SLP_CLK_UART1 | \
-    !RB_SLP_CLK_UART2 | \
-    !RB_SLP_CLK_UART3 | \
-    !RB_SLP_CLK_TMR0  | \
-    !RB_SLP_CLK_TMR1  | \
-    !RB_SLP_CLK_TMR2  | \
-    !RB_SLP_CLK_TMR3  | \
+    ~RB_SLP_CLK_UART1 | \
+    ~RB_SLP_CLK_UART2 | \
+    ~RB_SLP_CLK_UART3 | \
+    ~RB_SLP_CLK_TMR0  | \
+    ~RB_SLP_CLK_TMR1  | \
+    ~RB_SLP_CLK_TMR2  | \
+    ~RB_SLP_CLK_TMR3  | \
     (                   \
-    !RB_SLP_CLK_BLE   | \
+    ~RB_SLP_CLK_BLE   | \
      RB_SLP_CLK_USB   | \
-    !RB_SLP_CLK_PWMX  | \
+    ~RB_SLP_CLK_PWMX  | \
      RB_SLP_CLK_SPI0) << 8)
 
 #endif

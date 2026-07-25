@@ -1,7 +1,6 @@
-#include "ST7735S/st7735s_compat.h"
+#include "lcd/st7735s.h"
 #include "spi/spi.h"
 #include <limits.h>
-#define NDEBUG
 
 #include "ch32fun.h"
 #include <stdbool.h>
@@ -10,7 +9,6 @@
 #include "clk/clk_ch5xx.h"
 #include "clk/clock.h"
 #include "fsusb.h"
-// #include "lcd/st7735s.h"
 
 #include "funconfig.h"
 
@@ -154,89 +152,9 @@ void apply_clks() {
                     R8_SLP_CLK_OFF1 = ~A3_USED_CLKS >> 8;);
 }
 
-
-#include "ST7735S/st7735s.h"
-#include "ST7735S/fonts.h"
-#include "ST7735S/gfx.h"
-
-void SPI_recieve(uint16_t len, uint8_t *data) {
-    while (R16_SPI0_TOTAL_CNT); // wait for SPI to finish
-    R8_SPI0_CTRL_MOD |= RB_SPI_FIFO_DIR; // set FIFO in
-    R16_SPI0_TOTAL_CNT = len;
-    for (int i = 0; i < len; i++) {
-        while (R8_SPI0_FIFO_COUNT == 0); // wait for SPI to finish
-        u8 tmp = R8_SPI0_FIFO;
-        printf(" 0x%x", tmp);
-        data[i] = tmp;
-    }
-}
-
-void example(void)   {
-
-    /* ST7735S_Init(); */
-
-    setOrientation(R180);
-
-
-    uint8_t f = 0;
-
-    while (1) {
-
-        f = 1 - f;
-        if (f) {
-            setColor(0,255,0);
-            fillScreen();
-        } else  {
-
-            uint8_t r = 0, g = 0, b = 0;
-            for (int y = 0; y < HEIGHT; y++)
-                for(int x = 0; x < WIDTH; x++) {
-                    setColor(r,g,b);
-                    setPixel(x,y);
-                    r = x % 32;
-                    g = (x+y) % 64;
-                    b = y % 32;
-                }
-        }
-
-        for (int i = 0; i < 32; i++) {
-            setColor(i,i,i);
-            drawLine(0,i,WIDTH-1,i);
-        }
-        /* setColor(31,63,31);
-        setbgColor(0,0,255);
-        setFont(ter_u24b);
-        drawText(4,33, "Hi World!"); */
-        for (int i = 0; i < 64; i++) {
-            setColor(i/2,63-i,i/2);
-            drawLine(WIDTH-1-i,0,WIDTH-1-i,HEIGHT-1);
-        }
-        for (int i = 0; i < 64; i++) {
-            setColor(i/2,i,i/2);
-            drawLine(0,HEIGHT-1-i,WIDTH-1,HEIGHT-1-i);
-        }
-
-        setColor(10,20,30);
-        drawCircle(80, 50, 30);
-
-        setColor(30,10,30);
-        drawCircle(40, 10, 90);
-
-        setColor(30,0,30);
-        drawLine(0,0,WIDTH-1,HEIGHT-1);
-
-        flushBuffer();
-        Delay_Ms(2000);
-
-    }
-}
-
-
-
 __attribute__ ((naked, noreturn))
 int main()
 {
-    u8 tmp[16];
 	SystemInit();
 
     funPinMode( PIN_BUTTON, GPIO_CFGLR_IN_PUPD ); // Set PIN_BUTTON to input
@@ -251,34 +169,12 @@ int main()
     funDigitalWrite(PIN_RST, 1);
 
     USBFSSetup();
-    SPI_Init();
+    spi_init_def();
     blink(1);
     Delay_Ms(10);
 
-    *tmp = 0x2a; // CASET
-    SPI_TransmitCmd(1, tmp);
-    *tmp = 0x00;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x10;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x00;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x50;
-    SPI_TransmitData(1, tmp);
-
-    *tmp = 0x2b; // PASET
-    SPI_TransmitCmd(1, tmp);
-    *tmp = 0x00;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x10;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x00;
-    SPI_TransmitData(1, tmp);
-    *tmp = 0x50;
-    SPI_TransmitData(1, tmp);
-
-    *tmp = 0x2C; // RAMWR
-    SPI_TransmitCmd(1, tmp);
+    setWindow(0x10, 0x10, 0x50, 0x50);
+    TransmitOp(0x2C);
 
     funDigitalWrite(PIN_LED, 0);
 
@@ -293,8 +189,8 @@ int main()
         if (R8_SPI0_FIFO_COUNT == 8) {
             while (R8_SPI0_FIFO_COUNT); // wait for SPI to finish
         }
-        R8_SPI0_FIFO = ST77XX_GREEN >> 8;
-        R8_SPI0_FIFO = ST77XX_GREEN & 0xff;
+        R8_SPI0_FIFO = LCD_565_GREEN >> 8;
+        R8_SPI0_FIFO = LCD_565_GREEN & 0xff;
     }
     printf("filled\r\n");
 

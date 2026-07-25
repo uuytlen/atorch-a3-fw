@@ -103,6 +103,7 @@ void init_lcd();
 /* Set active color in current color format!
  * returns previous active color */
 u16 setColor(u16 color);
+void setWindow(u8 x0, u8 y0, u8 x1, u8 y1);
 
 void drawAALine(axis_t axis, u8 x, u8 y, u8 len);
 void drawPixel(u8 x, u8 y);

@@ -1,7 +1,6 @@
 #include "clk_ch5xx.h"
 #include "ch5xxhw.h"
 #include "../utils/debug.h"
-#include "../utils/extra_math.h"
 #include <stdio.h>
 #include <sys/cdefs.h>
 
@@ -58,14 +57,17 @@ s32 clk_set_hclk(u32 hz) {
     tmp |= divisor & ((1 << 5) - 1); // set new divisor
     SYS_SAFE_ACCESS(R16_CLK_SYS_CFG = tmp;); // apply new configuration
 
+    #pragma GCC diagnostic push
+    #pragma GCC diagnostic ignored "-Wformat"
     curr_hclk = (base / divisor);
-    printf("hclk: %d, div: %d, base: %d\r\n", curr_hclk, divisor, base);
+    printf("hclk: %u, div: %d, base: %u\r\n", curr_hclk, divisor, base);
+    #pragma GCC diagnostic pop
     return curr_hclk - hz;
 }
 
 s32 clk_req_frequency(clk_id clk, u32 hz) {
     s32 diff    = 0;
-    u8 divisor  = curr_hclk / hz;
+    u8  divisor = curr_hclk / hz;
     u8  tmp     = 0;
     
     /* stoping the clock is not supported here, use clk_configure */
@@ -106,7 +108,7 @@ s32 clk_req_frequency(clk_id clk, u32 hz) {
         case CLK_PWMX:
             if (divisor == 0)
                 divisor = 1;
-            R8_PWM_CLOCK_DIV = divisor - 1; /* idk, it appears that 0 is a valid value? */
+            R16_PWM_CLOCK_DIV = divisor - 1; /* idk, it appears that 0 is a valid value? */
         break;
         default:
 #ifndef NDEBUG
