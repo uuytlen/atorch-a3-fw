@@ -1,6 +1,14 @@
-# A3 USB power meter open firmware
+# A3 USB power meter custom open firmware
 
-A3 power meter is based on CH573 chip
+atorch A3 power meter is based on CH573 chip. Its easy to flash it through USB
+without any extra tools. The BOOT pin is wired to the *lower right* button on 
+the device.
+
+So after accidentaly wiping stock firmware on my unit, I decided to implement
+my own firmware using ch32fun. No reverse engineering (flash is read protected
+and I completely wiped it on my unit), no proprietary blobs, just pure open source!
+
+![USB meter photo](./static/a3-meter-photo.jpg)
 
 # Pinout
 
