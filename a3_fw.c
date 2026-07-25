@@ -15,9 +15,6 @@
 
 #define PIN_LED        PA8 //PA10
 #define PIN_BUTTON     PB22
-#define PIN_MOSI PA14
-#define PIN_SCK PA13
-#define PIN_CS PA12
 #define PIN_RS PA15
 #define PIN_RST PB23
 #define BUTTON_PRESSED !funDigitalRead( PIN_BUTTON )
@@ -161,16 +158,10 @@ int main()
 	funPinMode( PIN_LED,    GPIO_ModeOut_PP_5mA ); // Set PIN_LED to output
 	funPinMode( PIN_RST,    GPIO_ModeOut_PP_5mA );
 	funPinMode( PIN_RS,    GPIO_ModeOut_PP_5mA );
-	funPinMode( PIN_MOSI, GPIO_ModeOut_PP_5mA );
-	funPinMode( PIN_SCK, GPIO_ModeOut_PP_5mA );
-	funPinMode( PIN_CS,  GPIO_ModeOut_PP_5mA );
 
     USBFSSetup();
-    spi_init_def();
     blink(1);
     Delay_Ms(10);
-    funDigitalWrite( PIN_CS, 0 );
-    funDigitalWrite( PIN_RS, 0 );
     funDigitalWrite(PIN_RST, 1);
 
     while(1) {
@@ -178,14 +169,16 @@ int main()
     }
 
     printf("lcd init\n");
-    funDigitalWrite(PIN_LED, 0);
-    init_lcd();
+    // funDigitalWrite(PIN_LED, 0);
+    spi_init_def();
+    __WFI();
     puts("1");
+    init_lcd();
     Delay_Ms(10);
-    setWindow(0x10, 0x10, 0x50, 0x50);
     puts("2");
-    spi_fifo_enqueue(RAMWR);
+    setWindow(0x10, 0x10, 0x50, 0x50);
     puts("3");
+    spi_fifo_enqueue(RAMWR);
 	funDigitalWrite(PIN_RS, 1);
 
 
@@ -211,7 +204,8 @@ int main()
 
     /* printf("apply clk!\n\r");
     apply_clks(); */
-    printf("CLK_SYS_CFG: 0x%04x\n\r", R16_CLK_SYS_CFG);
+    // printf("CLK_SYS_CFG: 0x%04x\n\r", R16_CLK_SYS_CFG);
+    blink(15);
 
 	while(1) {
 		poll_input(); // check if there is input from the tty

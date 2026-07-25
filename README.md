@@ -42,5 +42,44 @@ A3 power meter is based on CH573 chip
 * Display TFT: GMT144-03
 * Display driver: ST7735S
 
+# HLW8110
 
+### Regs of interest
+
+* 0x00 SYSCON
+    - ADC3ON = 1
+    - ADC{2|3}ON = 1
+    - PGAI{A|B} (max 800mV drop/PGA level!)
+    - PGAU
+* 0x01 EMUCON 
+    - Pmode = 0b10
+    - DC_MODE = 1
+    - HPF{U,IA,IB}OFF = 1
+* 0x13 EMUCON2
+    - DOTPSEL - ???
+    - DUPSEL - update freq (3.4 - 27.3 Hz)
+    - PfactorEN = 0
+    - WaveEn = 1
+    - OverEN - overload detection. nedded?
+    - PeakEN - peak detection
+    - VrefSel = 1 for internal 1.25V ref
+* 0x10 IBGain -> current measurement calibration
+* 0x14-0x16 DCU/DCI{A,B} -> DC offset calibration
+* 0x17-0x18 SAGCYC/SYSLVL -> voltage sag detection values
+* 0x19-0x1c OVLVL... -> overload detection cfg
+* 0x23 Ufreq -> u16 fundamental freq measure, bandwidth = 250Hz, repr: CLKI/8/Ufreq
+* 0x28|0x29 E_P{A|B} -> active power u24
+* 0x2c-0x2e Power{A,B,S} -> Average Power s32
+* 0x2f EMUStatus
+    - Channel_sel - 1 for B, def 0
+    - REVP{A,B} - reverse power detection
+* 0x30-0x32 Peak{A,B,U} -> peak register
+* 0x33-0x35 Instant{IA,IB,U} -> instant reading, upd freq 6991Hz, 24bit
+* 0x3c-0x3d Power{P,S} -> instant power 32bit
+* 0x41 IE -> Interrupt Enable
+* 0x41 IF -> interrupt flags, p54
+* 0x42 RIF -> Other interrupt flag reg?
+* 0x44 RDATA -> last read data buffer
+* 0x45 WDATA -> last 2bytes written
+* 0x70-0x77 Calibration coefficient registers, p57
 

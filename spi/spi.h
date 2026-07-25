@@ -8,6 +8,27 @@
 
 #define DMI_MAX_TRANSFER 4095
 
+#ifndef SPI0_PIN_ALT
+#   define PIN_CS   PA12
+#   define PIN_SCK  PA13
+#   define PIN_MOSI  PA14
+#   define PIN_MISO PA15
+#else
+#   define PIN_CS   PB12
+#   define PIN_SCK  PB13
+#   define PIN_MOSI  PB14
+#   define PIN_MISO PB15
+#endif
+
+#define SPI_CLK_DIV 60
+#define SPI_QUEUE_FACTOR 6
+#define SPI_QUEUE_LEN 0x0f //((1 << SPI_QUEUE_FACTOR) - 1)
+
+#define spi_idle() (R8_SPI0_INT_FLAG & RB_SPI_FREE)
+// write 1 to clear
+#define spi_dmi_end() (R8_SPI0_INT_FLAG & RB_SPI_IF_DMA_END)
+#define spi_is_looping() (R8_SPI0_CTRL_CFG & RB_SPI_DMA_LOOP)
+
 /* typedef struct {
     u8 div; // system clock divider for SPI
     int is_dmi:1;

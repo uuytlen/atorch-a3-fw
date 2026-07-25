@@ -105,3 +105,32 @@ typedef enum {
     HLW8110_REG_SysStatus_WREN   = 5,
     HLW8110_REG_SysStatus_RST    = 0,
 } hlw8110_syssta;
+
+typedef enum {
+  HLW8110_PGA_1   = 0,
+  HLW8110_PGA_2   = 1,
+  HLW8110_PGA_4   = 2,
+  HLW8110_PGA_8   = 3,
+  HLW8110_PGA_16  = 4,
+  HLW8110_PGA_NONE = 5
+} hlv8110_pga;
+
+/**
+ * @brief  Data update frequency
+ */
+typedef enum {
+  HLW8110_DATA_UPDATE_FREQ_3_4HZ = 0,
+  HLW8110_DATA_UPDATE_FREQ_6_8HZ = 1,
+  HLW8110_DATA_UPDATE_FREQ_13_65HZ = 2,
+  HLW8110_DATA_UPDATE_FREQ_27_3HZ = 3
+} hlw8110_upd_freq;
+
+/**
+ * @brief  Enable/Disable type
+ */
+typedef enum {
+  HLW8110_ENDIS_NOCHANGE = -1,
+  HLW8110_ENDIS_DISABLE = 0,
+  HLW8110_ENDIS_ENABLE = 1
+} hlw8110_endis_t;
+

@@ -4,20 +4,9 @@
 #include "ch5xxhw.h"
 #include "utils/error.h"
 #include "utils/ring.h"
+#include "utils/utils.h"
 #include <stdio.h>
 #include <sys/cdefs.h>
-#define CS PA12
-#define CLK PA13
-#define SDA PA14
-
-#define SPI_CLK_DIV 60
-#define SPI_QUEUE_FACTOR 6
-#define SPI_QUEUE_LEN 0x0f //((1 << SPI_QUEUE_FACTOR) - 1)
-
-#define spi_idle() (R8_SPI0_INT_FLAG & RB_SPI_FREE)
-// write 1 to clear
-#define spi_dmi_end() (R8_SPI0_INT_FLAG & RB_SPI_IF_DMA_END)
-#define spi_is_looping() (R8_SPI0_CTRL_CFG & RB_SPI_DMA_LOOP;)
 
 /* WARN: Hardware specific implementation of DMA tagged pointer
  * On CH573 only the last 14bits of DMA pointer are valid.
@@ -40,6 +29,9 @@ static struct {
     dma_op buf[SPI_QUEUE_LEN];
 } dma_ring;
 u8 stopped = true;
+
+#define puts(x)
+#define printf
 
 /***---------- Ring buffer methods START ----------***/
 #define ring_last_idx() ((dma_ring.info.offset + dma_ring.info.capacity - 1) & SPI_QUEUE_LEN)
@@ -85,14 +77,18 @@ dev_error_t ring_pop_first(dma_op* ret) {
 /***--------- Ringbuffer methods END ------------***/
 
 void spi_init_def() {
+	funPinMode( PIN_MOSI, GPIO_ModeOut_PP_5mA );
+	funPinMode( PIN_SCK, GPIO_ModeOut_PP_5mA );
+	funPinMode( PIN_CS, GPIO_ModeOut_PP_5mA );
+    /* we use only 3 wires */
+
     dma_ring.info = (ring_info) {0,0};
-    spi_stop();
-    R8_SPI0_CTRL_MOD = RB_SPI_MOSI_OE | RB_SPI_SCK_OE;
-	// R8_SPI0_CTRL_CFG |= RB_SPI_MST_DLY_EN;
     R8_SPI0_CLOCK_DIV = SPI_CLK_DIV;
+	// R8_SPI0_CTRL_CFG |= RB_SPI_MST_DLY_EN;
+    R8_SPI0_CTRL_MOD = RB_SPI_MOSI_OE | RB_SPI_SCK_OE;
 
     NVIC_EnableIRQ(SPI0_IRQn); 
-    R8_SPI0_INTER_EN = RB_SPI_IE_DMA_END;
+    R8_SPI0_INTER_EN |= RB_SPI_IE_DMA_END;
 }
 
 /* maximum send_len/buf_len ratio is 31 */
@@ -109,11 +105,6 @@ dev_error_t spi_enque_transfer(void* restrict buf, u32 buf_len, u32 send_len) {
         // swap 'repeat' and 'buf_len' for small buffers!
         op.tag.buf_len = send_len;
         op.tag.repeat = buf_len;
-    /* } else if (buf_len == 1) { 
-        op.ptr = (u8)(u32)buf;
-        op.tag.single = true;
-        op.tag.buf_len = send_len;
-        op.tag.repeat = buf_len; */
     } else {
         op.tag.single = false;
         op.ptr = (u16)(u32)buf;
@@ -124,6 +115,7 @@ dev_error_t spi_enque_transfer(void* restrict buf, u32 buf_len, u32 send_len) {
     return res;
 }
 
+cold
 dev_error_t spi_fifo_enqueue(u8 msg) {
     dma_op op = {
         .tag.repeat = 0, // FIFO marker
@@ -136,7 +128,7 @@ dev_error_t spi_fifo_enqueue(u8 msg) {
 }
 
 void spi_stop() {
-    // dma_ring.info = (ring_info) {0,0};
+    dma_ring.info = (ring_info) {0,0};
     stopped = 1;
     R8_SPI0_CTRL_MOD |= RB_SPI_ALL_CLEAR;
     R8_SPI0_INTER_EN = 0;
@@ -150,8 +142,12 @@ dev_error_t spi_dma_send(void* restrict buf, u32 buf_len, u32 send_len) {
     // assert(send_len < 4095 && "ch573 DMA can only transfer uo to 4095 bytes at a time!");
     /* if (!spi_idle())
         return EBUSY; */
+    if (!spi_idle()) {
+        puts("dma concurrent write!\r");
+        while (!spi_idle());
+    }
 
-    R16_SPI0_TOTAL_CNT = 0;
+    // R16_SPI0_TOTAL_CNT = 0;
 	R16_SPI0_DMA_BEG = (u32) buf;
 	R16_SPI0_DMA_END = (u32) buf + buf_len;
     puts("sds2");
@@ -170,26 +166,26 @@ void sw_spi_recieve_2w(char* restrict buf, int len) {
     char tmp = R8_SPI0_CTRL_MOD; // & (RB_SPI_MOSI_OE | RB_SPI_SCK_OE);
     R8_SPI0_CTRL_MOD &= ~(RB_SPI_MOSI_OE | RB_SPI_SCK_OE); // take control from HW spi
     Delay_Ms(100);
-    funPinMode(SDA, GPIO_ModeIN_Floating); // Set MOSI to HiZ input
-    funDigitalWrite(CLK, 0);
+    funPinMode(PIN_SCK, GPIO_ModeIN_Floating); // Set MOSI to HiZ input
+    funDigitalWrite(PIN_SCK, 0);
     Delay_Ms(100);
-    funDigitalWrite(CS, 0);
+    funDigitalWrite(PIN_CS, 0);
     Delay_Ms(2);
 
-    /* Dummy CLK cycle*/
-    funDigitalWrite(CLK, 1);
+    /* Dummy PIN_SCK cycle*/
+    funDigitalWrite(PIN_SCK, 1);
     Delay_Ms(4);
-    funDigitalWrite(CLK, 0);
+    funDigitalWrite(PIN_SCK, 0);
     Delay_Ms(4);
 
     for (int i=0; i < len; i++) {
         int sr = 0x1;
         while (!(sr & 0x100)) {
             sr = sr << 1;
-            funDigitalWrite(CLK, 1); // CLK rising edge
+            funDigitalWrite(PIN_SCK, 1); // CLK rising edge
             Delay_Ms(2);
-            sr |= funDigitalRead(SDA); // Sample SDA
-            funDigitalWrite(CLK, 0); // CLK falling edge (slave should shift out bit here)
+            sr |= funDigitalRead(PIN_MOSI); // Sample SDA
+            funDigitalWrite(PIN_SCK, 0); // CLK falling edge (slave should shift out bit here)
             Delay_Ms(2);
         }
         buf[i] = sr & 0xFF;
@@ -215,6 +211,7 @@ void sw_spi_recieve_2w(char* restrict buf, int len) {
 
 static void queue_next();
 
+cold
 void send_byte(u8 msg) {
     R8_SPI0_CTRL_CFG &= ~RB_SPI_DMA_ENABLE; // disable DMA
     R8_SPI0_FIFO = msg;
@@ -222,16 +219,18 @@ void send_byte(u8 msg) {
     queue_next();
 }
 
+#undef puts
+#undef printf
+
 static void queue_next() {
-    puts("\rsd1---------\r");
     dma_op op;
     if (ring_pop_first(&op) != OK) { // queue empty
         stopped = 1;
         return; // nothing to do
     }
     printf("rb.cap: %d, rb.off: %d @ 0x%x, stach 0x%x\r\n", dma_ring.info.capacity, dma_ring.info.offset, (u32) &dma_ring, &op);
+    funDigitalWrite(PIN_CS, 0);
 
-    puts("sp2");
     if (!op.tag.repeat) {
         // send with FIFO
         funDigitalWrite(PA15, 0); // Ugly hack for st7735 command bytes
@@ -241,14 +240,13 @@ static void queue_next() {
         return;
     }
 
-    puts("sp3");
-    R8_SPI0_INTER_EN |= RB_SPI_IE_DMA_END;
+    // R8_SPI0_INTER_EN |= RB_SPI_IE_DMA_END;
     if (op.tag.single) {
         puts("sp-dma-single");
         spi_dma_send(&op.ptr, op.tag.repeat, op.tag.buf_len * op.tag.repeat);
     } else {
         puts("sp-dma");
-        spi_dma_send((void*)(u32)op.ptr, op.tag.repeat, op.tag.buf_len * op.tag.repeat);
+        spi_dma_send((void*)(u32)op.ptr, op.tag.buf_len, op.tag.buf_len * op.tag.repeat);
     }
 }
 
@@ -258,25 +256,38 @@ void spi_flush() {
         queue_next();
     }
 }
-
+int v = 0;
 __attribute__((interrupt))
-__aligned(4)
-extern void SPI0_IRQHandler(){
+void SPI0_IRQHandler(){
+    // *((vu32*) 0xE000E180) = 1u<<SPI0_IRQn;
+    funDigitalWrite(PA8, v);
+    puts("IRQ!\r");
+    v = !v;
+    // R8_SPI0_INTER_EN &= ~RB_SPI_IE_DMA_END;
     R8_SPI0_INT_FLAG = RB_SPI_IF_DMA_END;
-    printf("INT: rb.cap: %d, rb.off: %d @ 0x%x\r\n", dma_ring.info.capacity, dma_ring.info.offset, (u32) &dma_ring);
-    if (!dma_ring.info.capacity) {
-        spi_stop();
-        return;
-    }
-    queue_next();
-
-    /* if (R8_SPI0_INT_FLAG & RB_SPI_IF_DMA_END) {
-        R8_SPI0_INT_FLAG |= RB_SPI_IF_DMA_END; // clear interrupt flag
-        queue_next();
-    } else if (R8_SPI0_INT_FLAG & RB_SPI_IF_CNT_END) {
-        R8_SPI0_INT_FLAG |= RB_SPI_IF_CNT_END;
-        R8_SPI0_INTER_EN &= ~RB_SPI_IE_CNT_END;
-        funDigitalWrite(PA15, 1); // Ugly hack for st7735 command bytes
-        queue_next();
-    } */
 }
+//
+// __attribute__((interrupt))
+// __aligned(4)
+// void SPI0_IRQHandler() {
+//     R8_SPI0_INT_FLAG = RB_SPI_IF_DMA_END; // clear interrupt
+//     // NVIC_DisableIRQ(SPI0_IRQn);
+//     // printf("INT: rb.cap: %d, rb.off: %d @ 0x%x\r\n", dma_ring.info.capacity, dma_ring.info.offset, (u32) &dma_ring);
+//     puts("IRQ!\r\n");
+//     if (!dma_ring.info.capacity) {
+//         // spi_stop();
+//         // R8_SPI0_INTER_EN = 0;
+//         return;
+//     }
+//     // queue_next();
+//
+//     /* if (R8_SPI0_INT_FLAG & RB_SPI_IF_DMA_END) {
+//         R8_SPI0_INT_FLAG |= RB_SPI_IF_DMA_END; // clear interrupt flag
+//         queue_next();
+//     } else if (R8_SPI0_INT_FLAG & RB_SPI_IF_CNT_END) {
+//         R8_SPI0_INT_FLAG |= RB_SPI_IF_CNT_END;
+//         R8_SPI0_INTER_EN &= ~RB_SPI_IE_CNT_END;
+//         funDigitalWrite(PA15, 1); // Ugly hack for st7735 command bytes
+//         queue_next();
+//     } */
+// }
