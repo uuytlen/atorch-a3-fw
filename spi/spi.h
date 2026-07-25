@@ -8,8 +8,6 @@
 
 #define DMI_MAX_TRANSFER 4095
 
-extern u32 g_spi_buf_counter;
-
 /* typedef struct {
     u8 div; // system clock divider for SPI
     int is_dmi:1;
@@ -31,7 +29,8 @@ void spi_stop();
 dev_error_t spi_use_dmi();
 dev_error_t spi_use_fifo();
 
-dev_error_t spi_dma_send(void* restrict dma_buf, u32 buf_len, bool loop);
+dev_error_t spi_enque_transfer(u8* restrict buf, u32 buf_len, u32 send_len);
+dev_error_t spi_dma_send(void* restrict dma_buf, u32 buf_len, u32 send_len);
 void sw_spi_recieve_2w(char* restrict buf, int len);
 void spi_send_blocking(const u8* restrict data, u16 len);
 
