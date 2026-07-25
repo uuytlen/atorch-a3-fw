@@ -6,6 +6,9 @@
 #define KHZ 1000
 #define MHZ KHZ * KHZ
 
+#define CLK_LSI_HZ 32 * KHZ
+#define CLK_HSE_HZ 32 * MHZ
+
 /* NOTE: clock gating register is 16-bit wide on ch573 (ch573DS1.pdf p26)
  * this might need changing for other chips! */
 /* It might be useful to reconsider introducing some separate id */
