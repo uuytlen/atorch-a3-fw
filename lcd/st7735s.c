@@ -3,20 +3,22 @@
 // #include "ST7735S/st7735s_compat.h"
 
 #include <stdint.h>
+#include <stdio.h>
 #define PIN_MOSI PA14
 #define PIN_SCK PA13
 #define PIN_CS PA12
 #define PIN_RS PA15
 #define PIN_RST PB23
 
-#ifdef CH571_CH573
 __attribute__((section(".dma_safe"))) 
-#endif
 u16 color_fg = LCD_565_MAGENTA;
-/* #ifdef CH571_CH573
-__attribute__((section(".dma_safe"))) 
-#endif
+/* __attribute__((section(".dma_safe"))) 
 u8 dma_pix_buf[4095]; */
+
+void TransmitOp(u8 op) {
+    funDigitalWrite(PIN_RS, 0);
+    spi_send_blocking(&op, 1);
+}
 
 void init_lcd() {
     u8 cmd;
@@ -24,18 +26,24 @@ void init_lcd() {
     Delay_Ms(10);
     funDigitalWrite(PIN_RST, 1);
     Delay_Ms(250); */
-    TransmitOp(SLPOUT);
+    spi_fifo_enqueue(SLPOUT);
+    puts("l1\r");
     // Delay_Ms(250);
-    TransmitOp(NORON);
+    spi_fifo_enqueue(NORON);
     // Delay_Ms(120);
-    TransmitOp(COLMOD);
+    spi_fifo_enqueue(COLMOD);
+    puts("l2");
     cmd = LCD_PIXEL_FORMAT_565;
-    TransmitData(&cmd, 1);
-    TransmitOp(MADCTL);
+    spi_enque_transfer(&cmd, 1, 1);
+    puts("l3");
+    spi_fifo_enqueue(MADCTL);
+    puts("l4");
     cmd = 0x14;
-    TransmitData(&cmd, 1);
+    spi_enque_transfer(&cmd, 1, 1);
     // Delay_Ms(10);
-    TransmitOp(DISPON);
+    spi_fifo_enqueue(DISPON);
+    funDigitalWrite(PIN_RS, 1);
+    spi_flush();
 }
 
 u16 setColor(u16 color){
@@ -56,27 +64,21 @@ u32 setWindow(u8 x0, u8 y0, u8 x1, u8 y1) {
 }
 
 void blit(u8* buf, u32 len) {
-    TransmitOp(RAMWR);
-    spi_dma_send(buf, len, true);
+    spi_fifo_enqueue(RAMWR);
+    spi_enque_transfer(buf, len, len);
 }
 
 void fillWindow(u16 color, u16 len) {
-    TransmitOp(RAMWR);
-    spi_dma_send(&color, len, true);
-}
-
-void TransmitOp(u8 op) {
-    funDigitalWrite(PIN_RS, 0);
-    spi_send_blocking(&op, 1);
+    spi_fifo_enqueue(RAMWR);
+    spi_enque_transfer(&color, 1, len);
 }
 
 void TransmitData(const u8* restrict data, u16 len) {
-    funDigitalWrite(PIN_RS, 1);
-    spi_send_blocking(data, len);
+    spi_enque_transfer((void*)data, len, len);
 }
 
 void TransmitCmd(const u8* restrict cmd, u16 len) {
-    TransmitOp(*cmd++);
+    spi_fifo_enqueue(*cmd++);
     if (--len)
        TransmitData(cmd, len);
 }

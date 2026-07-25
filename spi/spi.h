@@ -29,9 +29,12 @@ void spi_stop();
 dev_error_t spi_use_dmi();
 dev_error_t spi_use_fifo();
 
-dev_error_t spi_enque_transfer(u8* restrict buf, u32 buf_len, u32 send_len);
+dev_error_t spi_enque_transfer(void* restrict buf, u32 buf_len, u32 send_len);
+dev_error_t spi_fifo_enqueue(u8 msg);
 dev_error_t spi_dma_send(void* restrict dma_buf, u32 buf_len, u32 send_len);
 void sw_spi_recieve_2w(char* restrict buf, int len);
 void spi_send_blocking(const u8* restrict data, u16 len);
+void send_byte(u8 msg);
+void spi_flush();
 
 #endif

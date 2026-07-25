@@ -173,15 +173,25 @@ int main()
     blink(1);
     Delay_Ms(10);
 
+    while(1) {
+        Delay_Ms(333);
+        if (BUTTON_PRESSED) break;
+    }
+
+    printf("lcd init\n");
     funDigitalWrite(PIN_LED, 0);
     init_lcd();
+    puts("1");
     Delay_Ms(10);
     setWindow(0x10, 0x10, 0x50, 0x50);
-    TransmitOp(RAMWR);
+    puts("2");
+    spi_fifo_enqueue(RAMWR);
+    puts("3");
 	funDigitalWrite(PIN_RS, 1);
 
 
     Delay_Ms(2000);
+    puts("4");
 
     int dlen = 4095;
     while (R16_SPI0_TOTAL_CNT); // wait for SPI to finish
@@ -197,27 +207,13 @@ int main()
     }
     printf("filled\r\n");
 
-
-    while(1) {
-        Delay_Ms(333);
-        if (BUTTON_PRESSED) break;
-    }
     printf("apply clk!\n\r");
     apply_clks();
     printf("CLK_SYS_CFG: 0x%04x\n\r", R16_CLK_SYS_CFG);
 
-    /* *tmp = 4; // RDDID
-    Delay_Ms(20);
-    SPI_TransmitCmd(1, tmp);
-    Delay_Ms(1);
-    sw_spi_recieve_2w(tmp, 3);
-    printf(" RDDID\n\r");
-    Delay_Ms(200); */
-    
-
 	while(1) {
 		poll_input(); // check if there is input from the tty
 
-		Delay_Ms(100);
+		// Delay_Ms(100);
 	}
 }

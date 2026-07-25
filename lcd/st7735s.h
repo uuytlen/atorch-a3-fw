@@ -108,7 +108,6 @@ void drawPixel(u8 x, u8 y);
 void blit(u8* buf, u32 len);
 
 /* Raw command interface */
-void TransmitOp(u8 cmd);
 void TransmitData(const u8* restrict data, u16 len);
 void TransmitCmd(const u8* restrict data, u16 len);
 
