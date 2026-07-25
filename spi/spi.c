@@ -29,7 +29,7 @@ void setup_spi_dmi(void* restrict dma_buf, u32 buf_len) {
 }
 
 /* 
- * HACK: Used specificaly for the ST7735 wied to MOSI, where HW 2wire mode is n/a
+ * HACK: made for the ST7735 wied to MOSI, where HW 2wire mode is n/a
  * Uses the default SPI pins PA14(MOSI) and PA13(CLK)
  */
 void sw_spi_recieve_2w(char* restrict buf, int len) {
