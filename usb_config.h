@@ -4,6 +4,8 @@
 #include "funconfig.h"
 #include "ch32fun.h"
 
+#define FUSB_BUFFERS_NUMBER   4
+
 #define FUSB_CONFIG_EPS       4 // Include EP0 in this count
 #define FUSB_EP1_MODE         1 // TX (IN)
 #define FUSB_EP2_MODE        -1 // RX (OUT)

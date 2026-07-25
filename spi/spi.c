@@ -30,8 +30,8 @@ static struct {
 } dma_ring;
 u8 stopped = true;
 
-#define puts(x)
-#define printf
+/* #define puts(x)
+#define printf */
 
 /***---------- Ring buffer methods START ----------***/
 #define ring_last_idx() ((dma_ring.info.offset + dma_ring.info.capacity - 1) & SPI_QUEUE_LEN)

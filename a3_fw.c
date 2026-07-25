@@ -67,7 +67,7 @@ void handle_prompt(const u8 inchar) {
 
 // this callback is mandatory when FUNCONF_USE_USBPRINTF is defined,
 // can be empty though
-void handle_usbfs_input(int numbytes, uint8_t *data) {
+void HandleUSBInput(int numbytes, uint8_t *data) {
     u16 plls[UCHAR_MAX];
     u8 pll_cfg;
     u16 tmp = 0;
