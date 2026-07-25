@@ -1,0 +1,8 @@
+.cache/
+a3_fw.bin
+a3_fw.elf
+a3_fw.hex
+a3_fw.lst
+a3_fw.map
+a3_fw_ext.bin
+compile_commands.json
