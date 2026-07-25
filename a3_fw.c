@@ -175,6 +175,7 @@ int main()
 
     funDigitalWrite(PIN_LED, 0);
     init_lcd();
+    Delay_Ms(10);
     setWindow(0x10, 0x10, 0x50, 0x50);
     TransmitOp(RAMWR);
 
