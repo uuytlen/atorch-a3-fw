@@ -93,24 +93,23 @@ typedef enum {
     GCV       = 0xfc, /* Gate Pump Clock Frequency Variable */
 } ST7735S_Op;
 
-typedef enum {
-    Vert = CASET,
-    Horiz = RASET,
-} axis_t;
-
 void init_lcd();
 
 /* Set active color in current color format!
  * returns previous active color */
 u16 setColor(u16 color);
-void setWindow(u8 x0, u8 y0, u8 x1, u8 y1);
+/* Select are on screen to fill
+ * returns: area of a selected window
+ */
+u32 setWindow(u8 x0, u8 y0, u8 x1, u8 y1);
+void fillWindow(u16 color, u16 size);
 
-void drawAALine(axis_t axis, u8 x, u8 y, u8 len);
 void drawPixel(u8 x, u8 y);
+void blit(u8* buf, u32 len);
 
 /* Raw command interface */
 void TransmitOp(u8 cmd);
-void TransmitData(const u8* restrict data, uint16_t len);
-void TransmitCmd(const u8* restrict data, uint16_t len);
+void TransmitData(const u8* restrict data, u16 len);
+void TransmitCmd(const u8* restrict data, u16 len);
 
 #endif

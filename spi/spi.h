@@ -4,6 +4,10 @@
 #include <assert.h>
 #include <stdbool.h>
 
+#include "utils/error.h"
+
+#define DMI_MAX_TRANSFER 4095
+
 extern u32 g_spi_buf_counter;
 
 /* typedef struct {
@@ -17,8 +21,17 @@ extern u32 g_spi_buf_counter;
 } spi_cfg; */
 
 void spi_init_def();
+void spi_init_dmi_irq();
+/* 
+ * Stop the SPI transfer
+ * Reset FIFO, counter and IF.
+ */
+void spi_stop();
 
-void spi_dma_send(void* restrict dma_buf, u32 buf_len, bool loop);
+dev_error_t spi_use_dmi();
+dev_error_t spi_use_fifo();
+
+dev_error_t spi_dma_send(void* restrict dma_buf, u32 buf_len, bool loop);
 void sw_spi_recieve_2w(char* restrict buf, int len);
 void spi_send_blocking(const u8* restrict data, u16 len);
 

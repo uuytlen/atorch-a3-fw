@@ -164,8 +164,8 @@ int main()
 	funPinMode( PIN_MOSI, GPIO_ModeOut_PP_20mA );
 	funPinMode( PIN_SCK, GPIO_ModeOut_PP_20mA );
 	funPinMode( PIN_CS, GPIO_CFGLR_OUT_2Mhz_PP );
-	funDigitalWrite( PIN_CS, 1 );
-	funDigitalWrite( PIN_RS, FUN_LOW );
+	funDigitalWrite( PIN_CS, 0 );
+	funDigitalWrite( PIN_RS, 0 );
     funDigitalWrite(PIN_RST, 1);
 
     USBFSSetup();
@@ -178,6 +178,7 @@ int main()
     Delay_Ms(10);
     setWindow(0x10, 0x10, 0x50, 0x50);
     TransmitOp(RAMWR);
+	funDigitalWrite(PIN_RS, 1);
 
 
     Delay_Ms(2000);
@@ -186,7 +187,7 @@ int main()
     while (R16_SPI0_TOTAL_CNT); // wait for SPI to finish
     R16_SPI0_TOTAL_CNT = dlen;
     funDigitalWrite(PIN_RS, 1);
-    R8_SPI0_CTRL_MOD &= ~(RB_SPI_FIFO_DIR | RB_SPI_DMA_ENABLE); // set FIFO out
+    R8_SPI0_CTRL_MOD &= ~RB_SPI_FIFO_DIR; // set FIFO out
     for (int i = 0; i < dlen / 2; i++) {
         if (R8_SPI0_FIFO_COUNT == 8) {
             while (R8_SPI0_FIFO_COUNT); // wait for SPI to finish

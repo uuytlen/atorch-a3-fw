@@ -13,28 +13,28 @@
 __attribute__((section(".dma_safe"))) 
 #endif
 u16 color_fg = LCD_565_MAGENTA;
-#ifdef CH571_CH573
+/* #ifdef CH571_CH573
 __attribute__((section(".dma_safe"))) 
 #endif
-u8 dma_buf[4095];
+u8 dma_pix_buf[4095]; */
 
 void init_lcd() {
     u8 cmd;
-    funDigitalWrite(PIN_RST, 0);
+    /* funDigitalWrite(PIN_RST, 0);
     Delay_Ms(10);
     funDigitalWrite(PIN_RST, 1);
-    Delay_Ms(10);
+    Delay_Ms(250); */
     TransmitOp(SLPOUT);
-    Delay_Ms(250);
+    // Delay_Ms(250);
     TransmitOp(NORON);
-    Delay_Ms(10);
+    // Delay_Ms(120);
     TransmitOp(COLMOD);
-    cmd = 0x05;
+    cmd = LCD_PIXEL_FORMAT_565;
     TransmitData(&cmd, 1);
     TransmitOp(MADCTL);
     cmd = 0x14;
     TransmitData(&cmd, 1);
-    Delay_Ms(10);
+    // Delay_Ms(10);
     TransmitOp(DISPON);
 }
 
@@ -44,18 +44,25 @@ u16 setColor(u16 color){
     return tmp;
 }
 
-void setWindow(u8 x0, u8 y0, u8 x1, u8 y1) {
+u32 setWindow(u8 x0, u8 y0, u8 x1, u8 y1) {
     u8 tmp[5] = {CASET, 0x00, x0, 0x00, x1};
     TransmitCmd(tmp, 5);
     tmp[0] = RASET;
     tmp[2] = y0;
     tmp[4] = y1;
     TransmitCmd(tmp, 5);
+
+    return (LCD_WIDTH * y0 + x0) - (LCD_WIDTH * y1 + x1);
 }
 
-void drawBox(u8 x0, u8 y0, u8 x1, u8 y1) {
-    setWindow(x0, y0, x1, y1);
+void blit(u8* buf, u32 len) {
     TransmitOp(RAMWR);
+    spi_dma_send(buf, len, true);
+}
+
+void fillWindow(u16 color, u16 len) {
+    TransmitOp(RAMWR);
+    spi_dma_send(&color, len, true);
 }
 
 void TransmitOp(u8 op) {
@@ -63,12 +70,12 @@ void TransmitOp(u8 op) {
     spi_send_blocking(&op, 1);
 }
 
-void TransmitData(const u8* restrict data, uint16_t len) {
+void TransmitData(const u8* restrict data, u16 len) {
     funDigitalWrite(PIN_RS, 1);
     spi_send_blocking(data, len);
 }
 
-void TransmitCmd(const u8* restrict cmd, uint16_t len) {
+void TransmitCmd(const u8* restrict cmd, u16 len) {
     TransmitOp(*cmd++);
     if (--len)
        TransmitData(cmd, len);
