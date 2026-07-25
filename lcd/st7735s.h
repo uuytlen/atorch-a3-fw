@@ -110,7 +110,7 @@ void drawPixel(u8 x, u8 y);
 
 /* Raw command interface */
 void TransmitOp(u8 cmd);
-void TransmitData(uint16_t len, const u8* restrict data);
-void TransmitCmd(uint16_t len, const u8* restrict data);
+void TransmitData(const u8* restrict data, uint16_t len);
+void TransmitCmd(const u8* restrict data, uint16_t len);
 
 #endif

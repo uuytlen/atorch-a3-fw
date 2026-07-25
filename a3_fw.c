@@ -173,10 +173,11 @@ int main()
     blink(1);
     Delay_Ms(10);
 
-    setWindow(0x10, 0x10, 0x50, 0x50);
-    TransmitOp(0x2C);
-
     funDigitalWrite(PIN_LED, 0);
+    init_lcd();
+    setWindow(0x10, 0x10, 0x50, 0x50);
+    TransmitOp(RAMWR);
+
 
     Delay_Ms(2000);
 

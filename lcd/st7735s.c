@@ -24,24 +24,18 @@ void init_lcd() {
     Delay_Ms(10);
     funDigitalWrite(PIN_RST, 1);
     Delay_Ms(10);
-	funDigitalWrite( PIN_CS, 0);
-    cmd = 0x11; // Sleep out
-    TransmitOp(cmd);
+    TransmitOp(SLPOUT);
     Delay_Ms(250);
-    cmd = 0x13; // Normal mode
-    TransmitOp(cmd);
+    TransmitOp(NORON);
     Delay_Ms(10);
-    cmd = 0x3a; // COLMOD
-    TransmitOp(cmd);
+    TransmitOp(COLMOD);
     cmd = 0x05;
-    TransmitData(1, &cmd);
-    cmd = 0x36; // MADCTL mem access
-    TransmitOp(cmd);
+    TransmitData(&cmd, 1);
+    TransmitOp(MADCTL);
     cmd = 0x14;
-    TransmitOp(cmd);
+    TransmitData(&cmd, 1);
     Delay_Ms(10);
-    cmd = 0x29; // DISPON
-    TransmitOp(cmd);
+    TransmitOp(DISPON);
 }
 
 u16 setColor(u16 color){
@@ -52,11 +46,11 @@ u16 setColor(u16 color){
 
 void setWindow(u8 x0, u8 y0, u8 x1, u8 y1) {
     u8 tmp[5] = {CASET, 0x00, x0, 0x00, x1};
-    TransmitCmd(sizeof(tmp), tmp);
+    TransmitCmd(tmp, 5);
     tmp[0] = RASET;
     tmp[2] = y0;
     tmp[4] = y1;
-    TransmitCmd(sizeof(tmp), tmp);
+    TransmitCmd(tmp, 5);
 }
 
 void drawBox(u8 x0, u8 y0, u8 x1, u8 y1) {
@@ -69,13 +63,13 @@ void TransmitOp(u8 op) {
     spi_send_blocking(&op, 1);
 }
 
-void TransmitData(uint16_t len, const u8* restrict data) {
+void TransmitData(const u8* restrict data, uint16_t len) {
     funDigitalWrite(PIN_RS, 1);
     spi_send_blocking(data, len);
 }
 
-void TransmitCmd(uint16_t len, const u8* restrict cmd) {
+void TransmitCmd(const u8* restrict cmd, uint16_t len) {
     TransmitOp(*cmd++);
     if (--len)
-       TransmitData(len, cmd);
+       TransmitData(cmd, len);
 }

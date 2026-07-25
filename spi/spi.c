@@ -5,7 +5,7 @@
 #define CLK PA13
 #define SDA PA14
 
-#define SPI_CLK_DIV 4;
+#define SPI_CLK_DIV 12;
 
 #define spi_idle() (R8_SPI0_INT_FLAG & RB_SPI_FREE)
 // write 1 to clear
