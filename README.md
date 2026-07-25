@@ -44,7 +44,7 @@ and I completely wiped it on my unit), no proprietary blobs, just pure open sour
 |28|PA12 |TFT CS                                             |
 |--|-----|---------------------------------------------------|
 
-# Periferals
+# Peripherals
 
 * Power measurement IC: HLW8110
 * Display TFT: GMT144-03
