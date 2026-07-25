@@ -2,38 +2,49 @@
 #define ST7735S_H
 
 #include "ch32fun.h"
+
 #define LCD_WIDTH 128
 #define LCD_HEIGHT 128
 
-#define LCD_MADCTL_MY  (1<<7) /* Row Address Order */
-#define LCD_MADCTL_MX  (1<<6) /* Column Address Order */
-#define LCD_MADCTL_MV  (1<<5) /* Row / Column Exchange */
-#define LCD_MADCTL_ML  (1<<4) /* Vertical Refresh Order */
-#define LCD_MADCTL_BGR (1<<3) /* RGB or BGR Order */
-#define LCD_MADCTL_MH  (1<<2) /* Horizontal Refresh Order */
+typedef enum {
+    LCD_MADCTL_MY  = 1<<7, /* Row Address Order */
+    LCD_MADCTL_MX  = 1<<6, /* Column Address Order */
+    LCD_MADCTL_MV  = 1<<5, /* Row / Column Exchange */
+    LCD_MADCTL_ML  = 1<<4, /* Vertical Refresh Order */
+    LCD_MADCTL_BGR = 1<<3, /* RGB or BGR Order */
+    LCD_MADCTL_MH  = 1<<2, /* Horizontal Refresh Order */
+} __attribute__((flag_enum)) lcd_madctl;
 
-#define LCD_TEARING_OFF     255 /* no tearing */
-#define LCD_TEARING_V    0 /* Vertical tearing */
-#define LCD_TEARING_VH   1 /* V+H tearing */
+typedef enum {
+    LCD_TEARING_OFF = 255, /* no tearing */
+    LCD_TEARING_V   = 0,   /* Vertical tearing */
+    LCD_TEARING_VH  = 1,   /* V+H tearing */
+} ldc_tearing;
 
-#define LCD_GAMMA_PREDEFINED_1 (1<<0)
-#define LCD_GAMMA_PREDEFINED_2 (1<<1)
-#define LCD_GAMMA_PREDEFINED_3 (1<<2)
-#define LCD_GAMMA_PREDEFINED_4 (1<<3)
+typedef enum {
+    LCD_GAMMA_PREDEFINED_1 = (1<<0),
+    LCD_GAMMA_PREDEFINED_2 = (1<<1),
+    LCD_GAMMA_PREDEFINED_3 = (1<<2),
+    LCD_GAMMA_PREDEFINED_4 = (1<<3),
+} __attribute__((flag_enum)) lcd_gamma;
 
-#define LCD_PIXEL_FORMAT_444 3 /* 12-bit/pixel */
-#define LCD_PIXEL_FORMAT_565 5 /* 16-bit/pixel */
-#define LCD_PIXEL_FORMAT_666 6 /* 18-bit/pixel */
+typedef enum {
+    LCD_PIXEL_FORMAT_444 = 3, /* 12-bit/pixel */
+    LCD_PIXEL_FORMAT_565 = 5, /* 16-bit/pixel */
+    LCD_PIXEL_FORMAT_666 = 6, /* 18-bit/pixel */
+} lcd_pixfmt;
 
-#define LCD_565_BLACK 0x0000
-#define LCD_565_WHITE 0xFFFF
-#define LCD_565_RED 0xF800
-#define LCD_565_GREEN 0x07E0
-#define LCD_565_BLUE 0x001F
-#define LCD_565_CYAN 0x07FF
-#define LCD_565_MAGENTA 0xF81F
-#define LCD_565_YELLOW 0xFFE0
-#define LCD_565_ORANGE 0xFC00
+typedef enum {
+    LCD_565_BLACK	= 0x0000,
+    LCD_565_WHITE	= 0xFFFF,
+    LCD_565_RED	    = 0xF800,
+    LCD_565_GREEN	= 0x07E0,
+    LCD_565_BLUE	= 0x001F,
+    LCD_565_CYAN	= 0x07FF,
+    LCD_565_MAGENTA	= 0xF81F,
+    LCD_565_YELLOW	= 0xFFE0,
+    LCD_565_ORANGE	= 0xFC00,
+} lcd_565_ccolor;
 
 typedef enum {
     NOP       = 0x00,

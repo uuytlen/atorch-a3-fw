@@ -1,45 +1,29 @@
 #include "hlw8110_regs.h"
 #include <stdint.h>
 
-/**
- * @brief  Library functions result data type
- */
-typedef enum HLW8110_Result_e
-{
-  HLW8110_OK              = 0,
-  HLW8110_FAIL            = 1,
-  HLW8110_INVALID_PARAM   = 2,
-} HLW8110_Result_t;
-
-/**
- * @brief  PGA gain
- */
-typedef enum HLW8110_PGA_e
-{
+typedef enum {
   HLW8110_PGA_1   = 0,
   HLW8110_PGA_2   = 1,
   HLW8110_PGA_4   = 2,
   HLW8110_PGA_8   = 3,
   HLW8110_PGA_16  = 4,
   HLW8110_PGA_NONE = 5
-} HLW8110_PGA_t;
+} hlv8110_pga;
 
 /**
  * @brief  Data update frequency
  */
-typedef enum HLW8110_DataUpdateFreq_e
-{
+typedef enum {
   HLW8110_DATA_UPDATE_FREQ_3_4HZ = 0,
   HLW8110_DATA_UPDATE_FREQ_6_8HZ = 1,
   HLW8110_DATA_UPDATE_FREQ_13_65HZ = 2,
   HLW8110_DATA_UPDATE_FREQ_27_3HZ = 3
-} HLW8110_DataUpdateFreq_t;
+} HLW8110_upd_freq;
 
 /**
  * @brief  Enable/Disable type
  */
-typedef enum HLW8110_EnDis_e
-{
+typedef enum {
   HLW8110_ENDIS_NOCHANGE = -1,
   HLW8110_ENDIS_DISABLE = 0,
   HLW8110_ENDIS_ENABLE = 1
@@ -145,8 +129,8 @@ typedef struct HLW8110_Handler_s
 
   struct
   {
-    HLW8110_PGA_t U;
-    HLW8110_PGA_t A;
+    hlv8110_pga U;
+    hlv8110_pga A;
   } PGA;
 
   
@@ -391,7 +375,7 @@ HLW8110_SetChannelOnOff(HLW8110_Handler_t *Handler,
  */
 HLW8110_Result_t
 HLW8110_SetPGA(HLW8110_Handler_t *Handler,
-               HLW8110_PGA_t U, HLW8110_PGA_t IA, HLW8110_PGA_t IB);
+               hlv8110_pga U, hlv8110_pga IA, hlv8110_pga IB);
 
 /**
  * @brief  Set the high pass filter for digital signal
@@ -459,7 +443,7 @@ HLW8110_SetEnergyClearance(HLW8110_Handler_t *Handler,
  */
 HLW8110_Result_t
 HLW8110_SetDataUpdateFreq(HLW8110_Handler_t *Handler,
-                          HLW8110_DataUpdateFreq_t Freq);
+                          HLW8110_upd_freq Freq);
 
 
 /**

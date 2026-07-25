@@ -3,7 +3,7 @@
 
 #include "clock.h"
 
-/* HACK: Use a reserved bit for nongatable HCLK */
+/* HACK: Using a reserved bit for nongatable HCLK */
 #define CLK_HCLK (1 << 1)
 #define CLK_UART0 RB_SLP_CLK_UART0
 #define CLK_UART1 RB_SLP_CLK_UART1

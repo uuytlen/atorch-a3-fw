@@ -1,5 +1,6 @@
 #include "st7735s.h"
 #include "spi/spi.h"
+#include "utils/utils.h"
 // #include "ST7735S/st7735s_compat.h"
 
 #include <stdint.h>
@@ -12,8 +13,8 @@
 
 __attribute__((section(".dma_safe"))) 
 u16 color_fg = LCD_565_MAGENTA;
-/* __attribute__((section(".dma_safe"))) 
-u8 dma_pix_buf[4095]; */
+__attribute__((section(".dma_safe"))) 
+u8 lcd_dma_buf[4095];
 
 void TransmitOp(u8 op) {
     funDigitalWrite(PIN_RS, 0);
@@ -34,12 +35,12 @@ void init_lcd() {
     spi_fifo_enqueue(COLMOD);
     puts("l2");
     cmd = LCD_PIXEL_FORMAT_565;
-    spi_enque_transfer(&cmd, 1, 1);
+    spi_enque_transfer(to_ptr(cmd), 1, 1);
     puts("l3");
     spi_fifo_enqueue(MADCTL);
     puts("l4");
     cmd = 0x14;
-    spi_enque_transfer(&cmd, 1, 1);
+    spi_enque_transfer(to_ptr(cmd), 1, 1);
     // Delay_Ms(10);
     spi_fifo_enqueue(DISPON);
     funDigitalWrite(PIN_RS, 1);
@@ -73,12 +74,19 @@ void fillWindow(u16 color, u16 len) {
     spi_enque_transfer(&color, 1, len);
 }
 
-void TransmitData(const u8* restrict data, u16 len) {
+/* void TransmitData(const u8* restrict data, u16 len) {
     spi_enque_transfer((void*)data, len, len);
-}
+} */
 
 void TransmitCmd(const u8* restrict cmd, u16 len) {
     spi_fifo_enqueue(*cmd++);
-    if (--len)
-       TransmitData(cmd, len);
+    if (--len) {
+        if (len & 1) {
+            spi_enque_transfer(to_ptr(*cmd), 1, 1);
+            len--;
+        }
+        for (int i = 0; i < len; i+=2) {
+            spi_enque_transfer((void*)cmd, 2, 2);
+        }
+    }
 }

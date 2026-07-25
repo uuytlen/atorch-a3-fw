@@ -13,7 +13,7 @@
 #include "funconfig.h"
 
 
-#define PIN_LED        PA10
+#define PIN_LED        PA8 //PA10
 #define PIN_BUTTON     PB22
 #define PIN_MOSI PA14
 #define PIN_SCK PA13
@@ -34,7 +34,7 @@ void blink(int n) {
 		funDigitalWrite( PIN_LED, FUN_LOW ); // Turn on LED
 		Delay_Ms(20);
 		funDigitalWrite( PIN_LED, FUN_HIGH ); // Turn off LED
-		if(i) Delay_Ms(20);
+		Delay_Ms(20);
 	}
 }
 
@@ -157,24 +157,23 @@ int main()
 {
 	SystemInit();
 
-    funPinMode( PIN_BUTTON, GPIO_CFGLR_IN_PUPD ); // Set PIN_BUTTON to input
-	funPinMode( PIN_LED,    GPIO_ModeOut_PP_20mA ); // Set PIN_LED to output
-	funPinMode( PIN_RST,    GPIO_ModeOut_PP_20mA );
-	funPinMode( PIN_RS,    GPIO_ModeOut_PP_20mA );
-	funPinMode( PIN_MOSI, GPIO_ModeOut_PP_20mA );
-	funPinMode( PIN_SCK, GPIO_ModeOut_PP_20mA );
-	funPinMode( PIN_CS, GPIO_CFGLR_OUT_2Mhz_PP );
-	funDigitalWrite( PIN_CS, 0 );
-	funDigitalWrite( PIN_RS, 0 );
-    funDigitalWrite(PIN_RST, 1);
+    funPinMode( PIN_BUTTON, GPIO_ModeIN_PU ); // Set PIN_BUTTON to input
+	funPinMode( PIN_LED,    GPIO_ModeOut_PP_5mA ); // Set PIN_LED to output
+	funPinMode( PIN_RST,    GPIO_ModeOut_PP_5mA );
+	funPinMode( PIN_RS,    GPIO_ModeOut_PP_5mA );
+	funPinMode( PIN_MOSI, GPIO_ModeOut_PP_5mA );
+	funPinMode( PIN_SCK, GPIO_ModeOut_PP_5mA );
+	funPinMode( PIN_CS,  GPIO_ModeOut_PP_5mA );
 
     USBFSSetup();
     spi_init_def();
     blink(1);
     Delay_Ms(10);
+    funDigitalWrite( PIN_CS, 0 );
+    funDigitalWrite( PIN_RS, 0 );
+    funDigitalWrite(PIN_RST, 1);
 
     while(1) {
-        Delay_Ms(333);
         if (BUTTON_PRESSED) break;
     }
 
@@ -190,10 +189,13 @@ int main()
 	funDigitalWrite(PIN_RS, 1);
 
 
-    Delay_Ms(2000);
+    // Delay_Ms(2000);
     puts("4");
 
-    int dlen = 4095;
+    spi_enque_transfer((void*)LCD_565_GREEN, 2, 4095);
+    spi_flush();
+
+    /* int dlen = 4095;
     while (R16_SPI0_TOTAL_CNT); // wait for SPI to finish
     R16_SPI0_TOTAL_CNT = dlen;
     funDigitalWrite(PIN_RS, 1);
@@ -205,15 +207,18 @@ int main()
         R8_SPI0_FIFO = LCD_565_GREEN >> 8;
         R8_SPI0_FIFO = LCD_565_GREEN & 0xff;
     }
-    printf("filled\r\n");
+    printf("filled\r\n"); */
 
-    printf("apply clk!\n\r");
-    apply_clks();
+    /* printf("apply clk!\n\r");
+    apply_clks(); */
     printf("CLK_SYS_CFG: 0x%04x\n\r", R16_CLK_SYS_CFG);
 
 	while(1) {
 		poll_input(); // check if there is input from the tty
 
+        if (BUTTON_PRESSED) {
+            spi_flush();
+        }
 		// Delay_Ms(100);
 	}
 }
